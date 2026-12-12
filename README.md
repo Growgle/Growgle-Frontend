@@ -204,7 +204,7 @@ npm run lint         # Run ESLint
 |---|---|
 | [Growgle-GeoAI](https://github.com/Santhosh292k/Growgle-GeoAI) | Flask microservice that queries BigQuery, enriches results with Vertex AI / Gemma embeddings, and returns Gemini-powered contextual answers for geo and region-aware insights. |
 | [Growgle-CareerPulse](https://github.com/akshayks13/Growgle-CareerPulse) | Modular Express.js ETL and analytics service that ingests news and job feeds into BigQuery and uses Vertex AI / Gemini to produce AI-curated career recommendations. |
-| [Growgle-Backend](https://github.com/Raamprathap/Growgle-Backend) | Firebase-backed authentication and lightweight API layer for user identity, token refresh, and session management across all Growgle services. |
+| [Growgle-Backend](https://github.com/Growgle/Growgle-Backend) | Firebase-backed authentication and lightweight API layer for user identity, token refresh, and session management across all Growgle services. |
 | [Growgle-AutoApply](https://github.com/Raamprathap/Growgle-AutoApply) | Python agent suite using Gemini Computer Use + Playwright to control Chromium via vision and action — automating job applications and complex web interactions. |
 
 > [!NOTE]
