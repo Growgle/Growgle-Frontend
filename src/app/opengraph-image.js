@@ -20,7 +20,7 @@ export default async function OpenGraphImage() {
         background: "#fff",
       }}
     >
-      <img width={408} height={408} alt={alt} src={`data:image/png;base64,${logo.toString("base64")}`} />
+      <img width={512} height={512} alt={alt} src={`data:image/png;base64,${logo.toString("base64")}`} />
     </div>,
     size,
   );
