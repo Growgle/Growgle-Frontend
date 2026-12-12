@@ -1,8 +1,9 @@
 import { ImageResponse } from "next/og";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { siteTitle } from "@/lib/site";
 
-export const alt = "Growgle | AI Career Advisor";
+export const alt = siteTitle;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
