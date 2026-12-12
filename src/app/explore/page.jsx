@@ -52,6 +52,7 @@ import { getUserProfile } from "@/lib/services/profileApi";
 import { translateToEnglish, detectLanguage } from "@/lib/services/translateApi";
 import { getChatSessions, getChatSession, createChatSession, updateChatSession, deleteChatSession as apiDeleteChatSession } from "@/lib/services/chatApi";
 import AuthGuard from "@/components/AuthGuard";
+import { careerPulseEnabled } from "@/lib/careerServices";
 
 function useTypewriter(
   text,
@@ -667,6 +668,7 @@ export default function ChatPage() {
   const [speaking, setSpeaking] = useState(false);
   const [searchHistory, setSearchHistory] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
+  const [requestError, setRequestError] = useState(null);
   const [translating, setTranslating] = useState(false);
   const [detectedLang, setDetectedLang] = useState(null);
   const [typing, setTyping] = useState(false);
@@ -838,7 +840,7 @@ export default function ChatPage() {
 
   const ask = async (customPrompt = null) => {
     const promptText = customPrompt || input;
-    if (!promptText && !filePreview) return;
+    if (!careerPulseEnabled || aiLoading || (!promptText.trim() && !filePreview)) return;
 
     // Capture the session ID at the start of the request
     let requestSessionId = currentSessionId;
@@ -850,6 +852,9 @@ export default function ChatPage() {
     // Store the current mode for this request
     const requestMode = mode;
 
+    setRequestError(null);
+    setAiLoading(true);
+    setLoadingSessionId(requestSessionId);
     setInput("");
     setFilePreview(null);
     setShowSuggestions(false);
@@ -886,16 +891,8 @@ export default function ChatPage() {
       mode: requestMode,
     };
 
-    // Set loading state with session ID to track which session is loading
-    setAiLoading(true);
-    setLoadingSessionId(requestSessionId);
-
-    // Capture the messages at the time of the request
-    let messagesAtRequest = [];
-    setMessages((prev) => {
-      messagesAtRequest = [...prev, userMsg];
-      return messagesAtRequest;
-    });
+    const messagesAtRequest = [...messages, userMsg];
+    setMessages((prev) => [...prev, userMsg]);
 
     let aiText = "";
     try {
@@ -907,7 +904,13 @@ export default function ChatPage() {
         try {
           const userProfile = await getUserProfile();
           if (userProfile) {
-            profileContext = userProfile.data.data;
+            const { title, skills, experience, location } = userProfile.data.data;
+            profileContext = {
+              role: title,
+              skills: Array.isArray(skills) ? skills.map((skill) => skill.name).filter(Boolean).join(", ") : "",
+              experience: Array.isArray(experience) ? experience.map(({ position, duration }) => [position, duration].filter(Boolean).join(" ")).join("; ") : "",
+              location,
+            };
           }
         } catch (profileErr) {
           console.warn("Could not fetch user profile:", profileErr);
@@ -916,16 +919,25 @@ export default function ChatPage() {
           question: textToSend,
           profile: profileContext,
         });
-        aiText = (data?.answer || data?.output || "No response").toString();
+        if (data?.success !== false) aiText = data?.answer || data?.output;
       } else {
         const { data } = await sendPrompt({ prompt: textToSend });
-        aiText = (data?.output || data?.answer || "No response").toString();
+        if (data?.success !== false) aiText = data?.output || data?.answer;
       }
+      if (!aiText) throw new Error("Missing assistant response");
+      aiText = String(aiText);
     } catch (e) {
       console.error("API request failed", e);
-      aiText = e?.response?.data?.error
-        ? `Error: ${e.response.data.error}`
-        : "Error processing request";
+      setCurrentSessionId((viewingSession) => {
+        if (viewingSession === requestSessionId) {
+          setMessages((prev) => prev.filter((message) => message !== userMsg));
+          setInput((draft) => draft || promptText);
+          setFilePreview((preview) => preview || filePreview);
+          setRequestError(requestSessionId);
+        }
+        return viewingSession;
+      });
+      return;
     } finally {
       // Only clear loading state if we're still on the same session
       setLoadingSessionId((currentLoadingId) => {
@@ -1096,6 +1108,13 @@ export default function ChatPage() {
 
   return (
     <AuthGuard>
+      {(!careerPulseEnabled || (requestError && requestError === currentSessionId)) && (
+        <p role="status" className="bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {careerPulseEnabled
+            ? "The assistant is temporarily unavailable. Your draft is ready to retry."
+            : "The assistant is unavailable. You can still open your saved chats."}
+        </p>
+      )}
       <div className="h-full bg-[#f8f9fa]">
         <div className="h-full flex relative">
           {/* Mobile Overlay Backdrop */}
@@ -1320,7 +1339,7 @@ export default function ChatPage() {
                           if (!typing && !aiLoading) ask();
                         }
                       }}
-                      disabled={typing || aiLoading}
+                      disabled={!careerPulseEnabled || typing || aiLoading}
                       placeholder={`Ask anything...`}
                       className="w-full resize-none py-2.5 px-2 pr-10 rounded-2xl border-0 focus:ring-0 outline-none disabled:opacity-50 disabled:cursor-not-allowed bg-transparent text-[15px] text-[#202124] placeholder:text-[#80868b]"
                       rows={1}
@@ -1331,6 +1350,7 @@ export default function ChatPage() {
                       <Upload size={16} />
                       <input
                         type="file"
+                        disabled={!careerPulseEnabled}
                         accept="application/pdf,image/*"
                         onChange={(e) => handleFiles(e.target.files)}
                         className="hidden"
@@ -1343,7 +1363,7 @@ export default function ChatPage() {
                       onClick={() =>
                         listening ? stopListening() : startListening()
                       }
-                      disabled={aiLoading}
+                      disabled={!careerPulseEnabled || aiLoading}
                       className={`p-2.5 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${listening
                         ? "bg-[#d93025] text-white"
                         : "text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#1967d2]"
@@ -1356,7 +1376,7 @@ export default function ChatPage() {
                     <button
                       onClick={() => ask()}
                       disabled={
-                        aiLoading || typing || (!input && !filePreview)
+                        !careerPulseEnabled || aiLoading || typing || (!input.trim() && !filePreview)
                       }
                       className="h-10 w-10 rounded-full bg-[#1a73e8] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1765cc]"
                       title="Send message"

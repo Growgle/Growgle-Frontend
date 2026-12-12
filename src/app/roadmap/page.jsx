@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import AuthGuard from "@/components/AuthGuard";
+import { careerPulseEnabled } from "@/lib/careerServices";
 import {
   Plus,
   Calendar,
@@ -139,7 +140,13 @@ const RoadmapDashboard = () => {
   };
 
   const handleAddRoadmap = async () => {
+    const unavailableMessage = "AI roadmap generation is temporarily unavailable. Please try again later.";
     setGenerationError("");
+
+    if (!careerPulseEnabled) {
+      setGenerationError(unavailableMessage);
+      return;
+    }
 
     if (!newRoadmapTitle.trim()) {
       setGenerationError("Please enter a course/role name.");
@@ -153,6 +160,7 @@ const RoadmapDashboard = () => {
 
     setIsGenerating(true);
 
+    let failureMessage = unavailableMessage;
     try {
       const skillsArray = newRoadmapSkills
         .split(",")
@@ -166,8 +174,8 @@ const RoadmapDashboard = () => {
         targetDuration: newRoadmapDuration,
       });
 
-      if (!data.success || !data.roadmap) {
-        throw new Error(data.error || "Failed to generate roadmap");
+      if (!data?.success || !data.roadmap) {
+        throw new Error("CareerPulse did not return a roadmap");
       }
 
       const roadmapData = normalizeRoadmap(data.roadmap);
@@ -184,16 +192,10 @@ const RoadmapDashboard = () => {
         phases: Array.isArray(roadmapData.phases) ? roadmapData.phases : [],
       };
 
-      let created;
-      try {
-        const saved = await createRoadmap(toSave);
-        created = saved?.data?.data ||
-          saved?.data?.item ||
-          saved?.data || { id: Date.now(), ...toSave };
-      } catch (e) {
-        console.error("Error saving roadmap:", e);
-        created = { id: Date.now(), ...toSave };
-      }
+      failureMessage = "Could not save your roadmap. Please try again.";
+      const saved = await createRoadmap(toSave);
+      const created = saved?.data?.data || saved?.data?.item || saved?.data;
+      if (!created?.id) throw new Error("Backend did not confirm the roadmap was saved");
 
       setRoadmaps((prev) => [created, ...prev]);
       setNewRoadmapTitle("");
@@ -202,12 +204,8 @@ const RoadmapDashboard = () => {
       setNewRoadmapDuration("");
       setShowAddForm(false);
     } catch (error) {
-      console.error("Roadmap generation error:", error);
-      setGenerationError(
-        error?.response?.data?.error ||
-        error.message ||
-        "Failed to generate roadmap. Please try again."
-      );
+      console.error("Roadmap request failed:", error);
+      setGenerationError(failureMessage);
     } finally {
       setIsGenerating(false);
     }

@@ -1,9 +1,9 @@
 import axios from "axios";
-
-const BASE = process.env.NEXT_PUBLIC_API_PROMPT_URL
+import { careerPulseApi } from "@/lib/careerServices";
 
 const trendsClient = axios.create({
-  baseURL: BASE,
+  baseURL: careerPulseApi,
+  timeout: 30000,
   headers: { "Content-Type": "application/json" },
 });
 

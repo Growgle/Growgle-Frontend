@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import AuthGuard from "@/components/AuthGuard";
+import { careerPulseEnabled, geoAiEnabled } from "@/lib/careerServices";
 import { motion } from "framer-motion";
 import {
   TrendingUp,
@@ -213,6 +214,7 @@ export default function TrendsPage() {
   const [policies, setPolicies] = useState([]);
   const [insights, setInsights] = useState([]);
   const [emergingTech, setEmergingTech] = useState([]);
+  const [trendsError, setTrendsError] = useState("");
 
   const [gdeltQuery, setGdeltQuery] = useState("OpenAI");
   const [gdeltTimespan, setGdeltTimespan] = useState("24h");
@@ -245,6 +247,7 @@ export default function TrendsPage() {
     let cancelled = false;
 
     async function load() {
+      if (!careerPulseEnabled) return;
       try {
         const [trendsResp, overviewResp] = await Promise.all([
           getTrends({ days: 7, limit: 5 }).catch(() => ({ data: { success: false } })),
@@ -256,7 +259,11 @@ export default function TrendsPage() {
         const trendsRes = trendsResp?.data;
         const overviewRes = overviewResp?.data;
 
-        console.log("Trends Response:", overviewRes);
+        if (!cancelled && (!trendsRes?.success || !overviewRes?.success || !overviewRes.overview)) {
+          setTrendsError(trendsRes?.success || (overviewRes?.success && overviewRes.overview)
+            ? "Some live industry trends are temporarily unavailable."
+            : "Live industry trends are temporarily unavailable.");
+        }
 
         if (!cancelled && trendsRes && trendsRes.success) {
           const cards = Array.isArray(trendsRes.cards) ? trendsRes.cards : [];
@@ -368,7 +375,8 @@ export default function TrendsPage() {
           }));
           setEmergingTech(normalizedEt);
         }
-      } finally {
+      } catch {
+        if (!cancelled) setTrendsError("Live industry trends are temporarily unavailable.");
       }
     }
 
@@ -379,6 +387,7 @@ export default function TrendsPage() {
   }, []);
 
   useEffect(() => {
+    if (!geoAiEnabled) return;
     // Preload a small default feed.
     let cancelled = false;
     (async () => {
@@ -442,6 +451,7 @@ export default function TrendsPage() {
 
   async function fetchGdeltNews(e) {
     e?.preventDefault?.();
+    if (!geoAiEnabled) return;
     setGdeltLoading(true);
     setGdeltError("");
 
@@ -522,6 +532,15 @@ export default function TrendsPage() {
               opportunities
             </p>
           </motion.div>
+
+          {(!careerPulseEnabled || trendsError) && (
+            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">
+              {trendsError || "Live industry trends are unavailable."}
+            </p>
+          )}
+          {!geoAiEnabled && (
+            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">Global policy news is paused.</p>
+          )}
 
           {/* Trending Skills */}
           <motion.div
@@ -693,6 +712,7 @@ export default function TrendsPage() {
                   </CardHeader>
                   <CardContent>
                     <form onSubmit={fetchGdeltNews} className="space-y-4">
+                      <fieldset disabled={!geoAiEnabled} className="space-y-4 disabled:opacity-60">
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                         <div>
                           <div className="text-xs text-grey-600 mb-1">
@@ -820,6 +840,7 @@ export default function TrendsPage() {
                           </div>
                         ))}
                       </div>
+                    </fieldset>
                     </form>
                   </CardContent>
                 </Card>

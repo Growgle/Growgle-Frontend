@@ -35,6 +35,7 @@ import {
 } from "@/components/ui/Card";
 import AuthGuard from "@/components/AuthGuard";
 import { agentResultsApi } from "@/lib/services/agentResultsApi";
+import { careerPulseApi, careerPulseEnabled } from "@/lib/careerServices";
 
 // const jobListings = [
 //   {
@@ -164,6 +165,8 @@ export default function CareersPage() {
   const [loadingFeatured, setLoadingFeatured] = useState(true);
   const [interviewPrepData, setInterviewPrepData] = useState({});
   const [loadingPrepData, setLoadingPrepData] = useState(false);
+  const [prepError, setPrepError] = useState("");
+  const [jobError, setJobError] = useState("");
 
   // Filters
   const [selectedSkills, setSelectedSkills] = useState([]);
@@ -213,14 +216,14 @@ export default function CareersPage() {
 
         if (matchesRes?.jobMatches && matchesRes.jobMatches.length > 0) {
           const agentJobs = matchesRes.jobMatches.map((match) => ({
-            id: match._id,
+            id: match.id || match._id,
             job_id: match.jobId,
             title: match.jobTitle,
             company_name: match.company,
             location: match.location,
             employment_type: match.employmentType || "Full-time",
             description: match.description || match.matchReason,
-            fitScore: Math.round(match.relevanceScore * 100),
+            fitScore: typeof match.relevanceScore === "number" ? Math.round(match.relevanceScore * 100) : null,
             whyThisJob: match.matchReason,
             requiredSkills: match.requiredSkills || [],
             apply_link: match.applyLink,
@@ -249,12 +252,17 @@ export default function CareersPage() {
   // Fetch regular job listings from external API
   useEffect(() => {
     async function fetchRegularJobs() {
+      if (!careerPulseEnabled) {
+        setLoadingJobs(false);
+        return;
+      }
       try {
         setLoadingJobs(true);
         console.log("🔄 [Careers] Fetching regular job listings...");
 
         const response = await fetch(
-          `${process.env.NEXT_PUBLIC_API_PROMPT_URL}/jobs/latest?limit=25`
+          `${careerPulseApi}/jobs/latest?limit=25`,
+          { signal: AbortSignal.timeout(30000) },
         );
 
         if (!response.ok) {
@@ -263,10 +271,12 @@ export default function CareersPage() {
 
         const data = await response.json();
         console.log("✓ [Careers] Regular Jobs Response:", data);
-        setJobListings(data.jobs || []);
+        if (!Array.isArray(data?.jobs)) throw new Error("Missing job listings");
+        setJobListings(data.jobs);
       } catch (err) {
         console.error("✗ [Careers] Error fetching regular jobs:", err);
         setJobListings([]);
+        setJobError("Live jobs are temporarily unavailable. Previously saved matches are still available.");
       } finally {
         setLoadingJobs(false);
       }
@@ -280,7 +290,6 @@ export default function CareersPage() {
 
     jobs = jobs.map((j) => {
       j.requiredSkills = j.requiredSkills || [];
-      j.fitScore = j.fitScore || Math.floor(Math.random() * 21) + 80;
       if (j.location && !regions.includes(j.location)) {
         regions.push(j.location);
       }
@@ -405,6 +414,11 @@ export default function CareersPage() {
 
   const fetchInterviewPrepData = async (job) => {
     const jobKey = job.job_id || job.id;
+    setPrepError("");
+    if (!careerPulseEnabled) {
+      setPrepError("Interview preparation is paused.");
+      return;
+    }
     if (interviewPrepData[jobKey]) {
       return;
     }
@@ -412,15 +426,15 @@ export default function CareersPage() {
     setLoadingPrepData(true);
     try {
       const { apply_link, ingested_at, ...jobData } = job;
-      console.log(`${NEXT_PUBLIC_API_PROMPT_URL}/api/interview-prep`)
       const response = await fetch(
-        `${NEXT_PUBLIC_API_PROMPT_URL}/api/interview-prep`,
+        `${careerPulseApi}/interview-prep`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
           },
           body: JSON.stringify(jobData),
+          signal: AbortSignal.timeout(60000),
         }
       );
 
@@ -429,20 +443,14 @@ export default function CareersPage() {
       }
 
       const prepData = await response.json();
-      console.log(prepData.interviewPrepData);
+      if (!prepData.interviewPrepData) throw new Error("Missing interview preparation data");
       setInterviewPrepData((prev) => ({
         ...prev,
         [jobKey]: prepData.interviewPrepData,
       }));
     } catch (error) {
       console.error("Error fetching interview prep data:", error);
-      setInterviewPrepData((prev) => ({
-        ...prev,
-        [jobKey]: {
-          commonQuestions: [],
-          keySkillsFocus: [],
-        },
-      }));
+      setPrepError("Interview preparation is temporarily unavailable. Close and reopen this panel to retry.");
     } finally {
       setLoadingPrepData(false);
     }
@@ -494,6 +502,12 @@ export default function CareersPage() {
               aspirations
             </p>
           </motion.div>
+
+          {(!careerPulseEnabled || jobError) && (
+            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">
+              {jobError || "Live job listings and interview preparation are paused. Previously saved matches are still available."}
+            </p>
+          )}
 
           {/* Job Insights Dashboard */}
           <motion.div
@@ -802,9 +816,11 @@ export default function CareersPage() {
                                   <h3 className="text-lg font-semibold text-grey-900">
                                     {job.title}
                                   </h3>
-                                  <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+                                  {Number.isFinite(job.fitScore) && (
+                                    <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
                                     {job.fitScore}% Match
                                   </span>
+                                  )}
                                 </div>
                                 <div className="flex items-center space-x-4 text-sm text-grey-600 mb-3">
                                   <div className="flex items-center">
@@ -975,9 +991,11 @@ export default function CareersPage() {
                                 <h3 className="text-lg font-semibold text-grey-900">
                                   {job.title}
                                 </h3>
-                                <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
+                                {Number.isFinite(job.fitScore) && (
+                                  <span className="px-3 py-1 bg-green-100 text-green-700 text-xs font-medium rounded-full">
                                   {job.fitScore}% Match
                                 </span>
+                                )}
                               </div>
                               <div className="flex items-center space-x-4 text-sm text-grey-600 mb-3">
                                 <div className="flex items-center">
@@ -1134,7 +1152,7 @@ export default function CareersPage() {
                     </CardHeader>
                     <CardContent className="space-y-4">
                       {/* Career Fit Score */}
-                      <div>
+                      {Number.isFinite(selectedJob.fitScore) && <div>
                         <div className="flex justify-between items-center mb-2">
                           <span className="text-sm font-medium text-grey-900">
                             Career Fit Score
@@ -1149,7 +1167,7 @@ export default function CareersPage() {
                             style={{ width: `${selectedJob.fitScore}%` }}
                           />
                         </div>
-                      </div>
+                      </div>}
 
                       {/* Salary Range */}
                       <div className="border-t border-grey-200 pt-4">
@@ -1240,6 +1258,7 @@ export default function CareersPage() {
                         </CardDescription>
                       </CardHeader>
                       <CardContent className="space-y-4">
+                        {prepError && <p role="alert" className="text-sm text-red-700">{prepError}</p>}
                         {loadingPrepData ? (
                           <div className="text-center py-8">
                             <Loader2 className="h-8 w-8 text-grey-300 mx-auto mb-2 animate-spin" />

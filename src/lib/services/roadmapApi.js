@@ -1,7 +1,6 @@
 import axios from "axios";
 import { apiClient } from "@/lib/apiClient";
-
-const PROMPT_BASE = (process.env.NEXT_PUBLIC_API_PROMPT_URL || '').replace(/\/$/, '');
+import { careerPulseApi } from "@/lib/careerServices";
 
 export const generateRoadmap = ({
   roadmapName,
@@ -9,12 +8,12 @@ export const generateRoadmap = ({
   currentExperience = '',
   targetDuration = ''
 }) =>
-  axios.post(`${PROMPT_BASE}/roadmap`, {
+  axios.post(`${careerPulseApi}/roadmap`, {
     roadmapName,
     skills,
     currentExperience,
     targetDuration,
-  }, { headers: { 'Content-Type': 'application/json' } });
+  }, { timeout: 60000 });
 
 export const listRoadmaps = (params = {}) => apiClient.get("/roadmaps", { params });
 
