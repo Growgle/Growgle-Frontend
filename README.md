@@ -1,5 +1,8 @@
 # Growgle — AI-Powered Career Advisor
 
+> [!NOTE]
+> **CareerPulse and GeoAI are currently paused.** Live job listings, AI chat, interview preparation, AI roadmap generation, industry trends, and global policy news may be unavailable. Growgle displays an unavailable message when a request to either service fails.
+
 > **India's first personalised, all-in-one, pan-industrial career platform**, powered by Google's latest AI models, Cloud features, and real-time career intelligence.
 
 Growgle is built on a **4.7 million token premium-quality RAG vector database** — the first, largest, and most diverse of its kind in India. It analyses career volatility through under-explored lenses like business psychology, administrative-policy frameworks, economic shifts, and international geopolitics.
