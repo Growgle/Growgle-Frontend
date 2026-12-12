@@ -1,276 +1,147 @@
-'use client';
+"use client";
 
-import React, { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { usePathname } from 'next/navigation';
-import { motion, AnimatePresence } from 'framer-motion';
-import Image from "next/image";
-import {
-  Menu,
-  X,
-  User,
-  TrendingUp,
-  Target,
-  Map,
-  Home,
-  LogOut,
-  UserCircle,
-  Briefcase
-} from 'lucide-react';
-import { Button } from '@/components/ui/Button';
-import { cn } from '@/lib/utils';
-import { checkAuth } from '../AuthGuard';
+import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { Briefcase, ChevronDown, LayoutDashboard, LogOut, Map, Menu, Target, TrendingUp, User, UserCircle, X } from "lucide-react";
+import { checkAuth } from "../AuthGuard";
+import Brand from "./Brand";
 
 const navigation = [
-  { name: 'Dashboard', href: '/dashboard', icon: TrendingUp },
-  { name: 'Explore', href: '/explore', icon: Target },
-  { name: 'Careers', href: '/careers', icon: Briefcase },
-  { name: 'Roadmap', href: '/roadmap', icon: Map },
-  { name: 'Trends', href: '/trends', icon: TrendingUp },
+  { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard },
+  { name: "Explore", href: "/explore", icon: Target },
+  { name: "Careers", href: "/careers", icon: Briefcase },
+  { name: "Roadmap", href: "/roadmap", icon: Map },
+  { name: "Trends", href: "/trends", icon: TrendingUp },
 ];
 
-export default function Header(props) {
-  const [isOpen, setIsOpen] = useState(false);
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const [logoLoaded, setLogoLoaded] = useState(false);
+export default function Header({ name, email }) {
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
   const [isAuth, setIsAuth] = useState(false);
   const pathname = usePathname();
   const router = useRouter();
-  const userMenuRef = useRef(null);
+  const account = useRef(null);
 
-  // Close user menu when clicking outside
   useEffect(() => {
-    (async () => {
-      setIsAuth(await checkAuth());
-    })();
-    console.log("isAuth:", isAuth);
-    function handleClickOutside(event) {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target)) {
-        setUserMenuOpen(false);
+    let active = true;
+    checkAuth().then((authenticated) => { if (active) setIsAuth(authenticated); });
+    return () => { active = false; };
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileOpen && !accountOpen) return;
+    function closeOnEscape(event) {
+      if (event.key === "Escape") {
+        setAccountOpen(false);
+        setMobileOpen(false);
       }
     }
-
-    if (userMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
+    function closeAccount(event) {
+      if (!account.current?.contains(event.target)) setAccountOpen(false);
     }
-
+    document.addEventListener("keydown", closeOnEscape);
+    document.addEventListener("pointerdown", closeAccount);
     return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
+      document.removeEventListener("keydown", closeOnEscape);
+      document.removeEventListener("pointerdown", closeAccount);
     };
-  }, [userMenuOpen]);
+  }, [mobileOpen, accountOpen]);
 
-  const handleUserMenuClick = (action) => {
-    setUserMenuOpen(false);
-    switch (action) {
-      case 'profile':
-        router.push('/profile');
-        break;
-      case 'logout':
-        // Add logout logic here
-        localStorage.removeItem('accessToken');
-        router.push('/');
-        break;
-    }
-  };
+  function signOut() {
+    localStorage.removeItem("accessToken");
+    setIsAuth(false);
+    setAccountOpen(false);
+    setMobileOpen(false);
+    router.push("/");
+  }
+
+  function links(close) {
+    return navigation.map(({ name: label, href, icon: Icon }) => {
+      const selected = pathname === href || (href === "/roadmap" && pathname === "/courseroadmap");
+      return (
+        <Link key={href} href={href} aria-current={selected ? "page" : undefined} className="app-nav-link" onClick={close}>
+          <Icon size={17} aria-hidden="true" />
+          {label}
+        </Link>
+      );
+    });
+  }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-[#e8eaed] bg-white/90 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
-          {/* Logo */}
-          <Link href="/" className="flex items-center space-x-2">
-            <div className="relative w-[120px] h-10 overflow-hidden">
-              <Image
-                src="/logo.png"
-                alt="Growgle Logo"
-                fill
-                className={cn(
-                  "object-contain transition-opacity duration-200",
-                  logoLoaded ? "opacity-100" : "opacity-0"
-                )}
-                onLoad={() => setLogoLoaded(true)}
-                priority
-                sizes="120px"
-              />
-            </div>
-          </Link>
+    <header className="app-header">
+      <a href="#main-content" className="app-skip-link">Skip to content</a>
+      <div className="app-header-inner">
+        <Brand priority />
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:flex">
+          {links()}
+        </nav>
 
-          {/* Desktop Navigation */}
-          <nav className="hidden md:flex items-center space-x-1">
-            {navigation.map((item) => {
-              const isActive = pathname === item.href;
-              return (
-                <Link
-                  key={item.name}
-                  href={item.href}
-                  className={cn(
-                    "px-3.5 py-2 rounded-full text-sm font-medium transition-colors duration-200 flex items-center space-x-2",
-                    isActive
-                      ? "bg-[#e8f0fe] text-[#1967d2]"
-                      : "text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]"
-                  )}
-                >
-                  <item.icon className="h-4 w-4" />
-                  <span>{item.name}</span>
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* User Actions */}
-          <div className="flex items-center space-x-4">
-            {/* Desktop user menu */}
-            <div className="relative hidden md:flex" ref={userMenuRef}>
-              {isAuth ? (
-                <button
-                  aria-label="Open user menu"
-                  aria-expanded={userMenuOpen}
-                  onClick={() => setUserMenuOpen((s) => !s)}
-                  className={cn(
-                    "inline-flex items-center justify-center p-2 rounded-lg transition-all duration-200",
-                    userMenuOpen
-                      ? "bg-[#e8f0fe] text-[#1967d2] shadow-sm"
-                      : "hover:bg-[#f1f3f4] text-[#5f6368]"
-                  )}
-                >
-                  <User className="h-5 w-5" />
-                </button>
-              ) : (
-                <button
-                  aria-label="Sign In"
-                  onClick={() => router.push('/auth/login')}
-                  className={cn(
-                    "inline-flex items-center justify-center p-2 rounded-lg transition-all duration-200 cursor-pointer bg-blue-600 text-white hover:bg-blue-700 shadow-sm"
-                  )}
-                >
-                  Sign In
-                </button>
-              )}
-
-              {/* Improved Dropdown */}
-              <AnimatePresence>
-                {userMenuOpen && (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.95, y: -10 }}
-                    animate={{ opacity: 1, scale: 1, y: 0 }}
-                    exit={{ opacity: 0, scale: 0.95, y: -10 }}
-                    transition={{ duration: 0.15, ease: "easeOut" }}
-                    className="absolute right-0 top-full mt-2 w-56 rounded-xl shadow-xl bg-white ring-1 ring-black/5 border border-gray-100 z-50"
-                  >
-                    {/* User Info Section */}
-                    <div className="px-4 py-3 border-b border-gray-100">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center">
-                          <UserCircle className="h-5 w-5 text-blue-600" />
-                        </div>
-                        <div>
-                          <p className="text-sm font-medium text-gray-900">{props.name}</p>
-                          <p className="text-xs text-gray-500">{props.email}</p>
-                        </div>
-                      </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {isAuth ? (
+            <div ref={account} className="relative hidden lg:block">
+              <button
+                type="button"
+                className="app-account-button"
+                aria-label="Account menu"
+                aria-expanded={accountOpen}
+                aria-controls="desktop-account"
+                onClick={() => setAccountOpen((value) => !value)}
+              >
+                <span className="app-avatar">
+                  {name?.trim() ? name.trim().charAt(0).toUpperCase() : <UserCircle size={20} aria-hidden="true" />}
+                </span>
+                <ChevronDown size={14} aria-hidden="true" className={accountOpen ? "rotate-180" : ""} />
+              </button>
+              {accountOpen && (
+                <div id="desktop-account" className="app-account-menu">
+                  {(name || email) && (
+                    <div className="border-b border-grey-200 px-4 py-3">
+                      {name && <p className="break-words text-sm font-medium text-grey-900">{name}</p>}
+                      {email && <p className="break-all text-xs text-grey-600">{email}</p>}
                     </div>
-
-                    {/* Menu Items */}
-                    <nav className="py-2">
-                      <button
-                        onClick={() => handleUserMenuClick('profile')}
-                        className="w-full flex items-center px-4 py-2.5 text-sm text-gray-700 hover:bg-gray-50 transition-colors duration-150"
-                      >
-                        <User className="h-4 w-4 mr-3 text-gray-400" />
-                        <span>View Profile</span>
-                      </button>
-
-                      <hr className="my-2 border-gray-100" />
-
-                      <button
-                        onClick={() => handleUserMenuClick('logout')}
-                        className="w-full flex items-center px-4 py-2.5 text-sm text-red-600 hover:bg-red-50 transition-colors duration-150"
-                      >
-                        <LogOut className="h-4 w-4 mr-3 text-red-500" />
-                        <span>Sign out</span>
-                      </button>
-                    </nav>
-                  </motion.div>
-                )}
-              </AnimatePresence>
-            </div>
-
-            {/* Mobile menu button */}
-            <Button
-              variant="ghost"
-              size="icon"
-              className="md:hidden"
-              onClick={() => setIsOpen(!isOpen)}
-            >
-              {isOpen ? (
-                <X className="h-5 w-5" />
-              ) : (
-                <Menu className="h-5 w-5" />
-              )}
-            </Button>
-          </div>
-        </div>
-
-        {/* Mobile Navigation */}
-        <AnimatePresence>
-          {isOpen && (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: 'auto' }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: "easeInOut" }}
-              className="md:hidden border-t border-gray-200 py-4 overflow-hidden"
-            >
-              <nav className="flex flex-col space-y-2">
-                {navigation.map((item) => {
-                  const isActive = pathname === item.href;
-                  return (
-                    <Link
-                      key={item.name}
-                      href={item.href}
-                      className={cn(
-                        "px-3 py-2 rounded-full text-sm font-medium transition-colors duration-200 flex items-center space-x-2",
-                        isActive
-                          ? "bg-[#e8f0fe] text-[#1967d2]"
-                          : "text-[#5f6368] hover:text-[#202124] hover:bg-[#f1f3f4]"
-                      )}
-                      onClick={() => setIsOpen(false)}
-                    >
-                      <item.icon className="h-4 w-4" />
-                      <span>{item.name}</span>
-                    </Link>
-                  );
-                })}
-
-                {/* Mobile User Menu */}
-                <div className="border-t border-gray-200 pt-2 mt-2">
-                  <Link
-                    href="/profile"
-                    className="w-full flex items-center px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-gray-900 hover:bg-gray-100"
-                    onClick={() => setIsOpen(false)}
-                  >
-                    <User className="h-4 w-4 mr-2" />
-                    <span>Profile</span>
+                  )}
+                  <Link href="/profile" className="app-menu-item" onClick={() => setAccountOpen(false)}>
+                    <User size={16} aria-hidden="true" /> View Profile
                   </Link>
-
-                  <button
-                    onClick={() => {
-                      setIsOpen(false);
-                      localStorage.removeItem('accessToken');
-                      router.push('/');
-                    }}
-                    className="w-full flex items-center px-3 py-2 rounded-lg text-sm font-medium text-red-600 hover:text-red-700 hover:bg-red-50"
-                  >
-                    <LogOut className="h-4 w-4 mr-2" />
-                    <span>Sign out</span>
+                  <button type="button" className="app-menu-item" onClick={signOut}>
+                    <LogOut size={16} aria-hidden="true" /> Sign out
                   </button>
                 </div>
-              </nav>
-            </motion.div>
+              )}
+            </div>
+          ) : (
+            <Link href="/auth/login" className="app-filled-button">Sign in</Link>
           )}
-        </AnimatePresence>
+
+          <button
+            type="button"
+            className="app-icon-button lg:hidden"
+            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
+            aria-expanded={mobileOpen}
+            aria-controls="mobile-navigation"
+            onClick={() => setMobileOpen((value) => !value)}
+          >
+            {mobileOpen ? <X size={21} aria-hidden="true" /> : <Menu size={21} aria-hidden="true" />}
+          </button>
+        </div>
       </div>
+
+      {mobileOpen && (
+        <nav id="mobile-navigation" aria-label="Mobile navigation" className="app-mobile-nav lg:hidden">
+          {links(() => setMobileOpen(false))}
+          {isAuth && (
+            <div className="mt-2 space-y-1 border-t border-grey-200 pt-2">
+              <Link href="/profile" className="app-nav-link" onClick={() => setMobileOpen(false)}>
+                <User size={17} aria-hidden="true" /> Profile
+              </Link>
+              <button type="button" className="app-nav-link w-full" onClick={signOut}>
+                <LogOut size={17} aria-hidden="true" /> Sign out
+              </button>
+            </div>
+          )}
+        </nav>
+      )}
     </header>
   );
 }

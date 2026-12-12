@@ -1,99 +1,41 @@
-"use client";
-
 import "./globals.css";
-import Header from "@/components/layout/Header";
-import Footer from "@/components/layout/Footer";
-import { AuthProvider } from "./providers";
-import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { verifyToken, refreshToken } from "@/lib/services/authApi";
+import ClientLayout from "@/components/layout/ClientLayout";
+import { siteDescription, siteName, siteTitle, siteUrl } from "@/lib/site";
+
+export const metadata = {
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: "%s | Growgle" },
+  description: siteDescription,
+  applicationName: siteName,
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: "/",
+    siteName,
+    title: siteTitle,
+    description: siteDescription,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "Growgle | AI Career Advisor" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+    images: ["/opengraph-image"],
+  },
+  icons: { apple: "/growgle-icon-192.png" },
+};
+
+export const viewport = {
+  themeColor: "#f7f9fc",
+  colorScheme: "light",
+};
 
 export default function RootLayout({ children }) {
-  const pathname = usePathname();
-  const [userName, setUserName] = useState("");
-  const [userEmail, setUserEmail] = useState("");
-  const hideLayout =
-    pathname.endsWith("/auth/login") ||
-    pathname.endsWith("/auth/signup") ||
-    pathname.endsWith("/auth/forgot-password");
-  const isChat = pathname.startsWith("/explore");
-  const hideFooter = hideLayout || isChat;
-
-  useEffect(() => {
-    let cancelled = false;
-
-    if (typeof window !== "undefined") {
-      const n = localStorage.getItem("userName") || "";
-      const e = localStorage.getItem("userEmail") || "";
-      if (!cancelled) {
-        if (n) setUserName(n);
-        if (e) setUserEmail(e);
-      }
-    }
-
-    async function resolveUser() {
-      try {
-        const res = await verifyToken({});
-        const data = res?.data?.data;
-        if (!cancelled && data) {
-          setUserName(data.name || "");
-          setUserEmail(data.email || "");
-          if (typeof window !== "undefined") {
-            if (data.name) localStorage.setItem("userName", data.name);
-            if (data.email) localStorage.setItem("userEmail", data.email);
-          }
-          return;
-        }
-      } catch (err) {
-        try {
-          const r = await refreshToken();
-          const newToken = r?.data?.token;
-          if (newToken && typeof window !== "undefined") {
-            localStorage.setItem("accessToken", newToken);
-            const res2 = await verifyToken({});
-            const data2 = res2?.data?.data;
-            if (!cancelled && data2) {
-              setUserName(data2.name || "");
-              setUserEmail(data2.email || "");
-              if (data2.name) localStorage.setItem("userName", data2.name);
-              if (data2.email) localStorage.setItem("userEmail", data2.email);
-            }
-          }
-        } catch (_) {
-        }
-      }
-    }
-
-    resolveUser();
-    return () => {
-      cancelled = true;
-    };
-  }, [pathname]);
-
   return (
-    <html lang="en" className="scroll-smooth">
-      <body
-        className={
-          isChat
-            ? "h-dvh overflow-hidden bg-background font-sans antialiased"
-            : "min-h-screen bg-background font-sans antialiased"
-        }
-      >
-        <AuthProvider>
-          <div
-            className={
-              isChat
-                ? "flex h-dvh flex-col overflow-hidden"
-                : "relative flex min-h-screen flex-col"
-            }
-          >
-            {!hideLayout && <Header name={userName} email={userEmail} />}
-            <main className={isChat ? "min-h-0 flex-1 overflow-hidden" : "flex-1"}>
-              {children}
-            </main>
-            {!hideFooter && <Footer />}
-          </div>
-        </AuthProvider>
+    <html lang="en-IN" className="scroll-smooth">
+      <body className="min-h-screen bg-background font-sans antialiased">
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );
