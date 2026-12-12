@@ -78,6 +78,9 @@ function RoadmapContent() {
   const allPhases = roadmap?.phases || [];
   const visiblePhases = allPhases.slice(0, visiblePhasesCount);
   const nextActionPhase = allPhases[visiblePhasesCount] || null; // Next phase to be added
+  const allPhasesComplete = allPhases.length > 0 && allPhases.every(
+    (phase) => phase.status === "completed" || phase.progress === 100
+  );
 
   // Format seconds to HH:MM:SS
   const formatTime = useCallback((totalSeconds) => {
@@ -355,8 +358,8 @@ function RoadmapContent() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-grey-50 py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="workspace-page">
+        <div className="workspace-container">
           {loading && (
             <div className="py-16 text-center text-grey-600">
               Loading roadmap...
@@ -383,14 +386,14 @@ function RoadmapContent() {
               <motion.div
                 initial={{ opacity: 0, y: 20 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="mb-8"
+                className="workspace-heading"
               >
-                <div className="flex justify-between items-start">
+                <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
-                    <h1 className="text-3xl font-bold text-grey-900 mb-2">
+                    <h1 className="page-title">
                       Your Career Roadmap
                     </h1>
-                    <p className="text-grey-600">
+                    <p className="page-description">
                       Personalized path to become a {roadmap?.title}
                     </p>
                   </div>
@@ -651,11 +654,7 @@ function RoadmapContent() {
                     <Card>
                       <CardHeader>
                         <CardTitle>Next Actions</CardTitle>
-                        <CardDescription>
-                          {nextActionPhase
-                            ? "Your next learning phase"
-                            : "All phases completed!"}
-                        </CardDescription>
+                        <CardDescription>Continue your learning plan</CardDescription>
                       </CardHeader>
                       <CardContent>
                         {nextActionPhase ? (
@@ -711,9 +710,13 @@ function RoadmapContent() {
                           </>
                         ) : (
                           <div className="text-center py-4">
-                            <CheckCircle className="h-8 w-8 text-green-500 mx-auto mb-2" />
+                            {allPhasesComplete && <CheckCircle className="h-8 w-8 text-green-500 mx-auto mb-2" />}
                             <p className="text-sm text-grey-600">
-                              Great job! You've completed all available phases.
+                              {allPhasesComplete
+                                ? "You've completed all available phases."
+                                : allPhases.length > 0
+                                  ? "Continue an unfinished phase on your roadmap."
+                                  : "This roadmap has no phases yet."}
                             </p>
                           </div>
                         )}

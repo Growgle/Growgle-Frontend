@@ -517,29 +517,29 @@ export default function TrendsPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-grey-50 py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="workspace-page">
+        <div className="workspace-container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="workspace-heading"
           >
-            <h1 className="text-3xl font-bold text-grey-900 mb-2">
+            <h1 className="page-title">
               Industry Trends
             </h1>
-            <p className="text-grey-600">
+            <p className="page-description">
               Stay ahead with real-time insights on technology trends and career
               opportunities
             </p>
           </motion.div>
 
           {(!careerPulseEnabled || trendsError) && (
-            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">
+            <p role="status" className="service-notice mb-6">
               {trendsError || "Live industry trends are unavailable."}
             </p>
           )}
           {!geoAiEnabled && (
-            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">Global policy news is paused.</p>
+            <p role="status" className="service-notice mb-6">Global policy news is paused.</p>
           )}
 
           {/* Trending Skills */}

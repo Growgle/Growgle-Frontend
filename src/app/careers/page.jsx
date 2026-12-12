@@ -487,24 +487,24 @@ export default function CareersPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-grey-50 py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="workspace-page">
+        <div className="workspace-container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="workspace-heading"
           >
-            <h1 className="text-3xl font-bold text-grey-900 mb-2">
+            <h1 className="page-title">
               AI-Curated Career Opportunities
             </h1>
-            <p className="text-grey-600">
+            <p className="page-description">
               Discover jobs perfectly matched to your skills and career
               aspirations
             </p>
           </motion.div>
 
           {(!careerPulseEnabled || jobError) && (
-            <p role="status" className="mb-6 rounded-lg bg-amber-50 p-4 text-amber-900">
+            <p role="status" className="service-notice mb-6">
               {jobError || "Live job listings and interview preparation are paused. Previously saved matches are still available."}
             </p>
           )}
@@ -651,8 +651,8 @@ export default function CareersPage() {
           <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             {/* Smart Filters Sidebar */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.3 }}
               className="lg:col-span-1"
             >
@@ -798,8 +798,8 @@ export default function CareersPage() {
                     {featuredJobs.map((job, index) => (
                       <motion.div
                         key={job.job_id}
-                        initial={{ opacity: 0, x: -20 }}
-                        animate={{ opacity: 1, x: 0 }}
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
                         transition={{ delay: index * 0.05 }}
                       >
                         <Card
@@ -1135,8 +1135,8 @@ export default function CareersPage() {
 
             {/* Job Insights Sidebar */}
             <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              animate={{ opacity: 1, x: 0 }}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.5 }}
               className="lg:col-span-1 space-y-6"
             >

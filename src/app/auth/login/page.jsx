@@ -73,16 +73,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50 flex overflow-hidden">
+    <div className="auth-page">
       {/* Left Side - Form */}
       <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="auth-panel"
       >
         {/* Subtle Background Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="auth-atmosphere">
           <div className="absolute -top-20 -left-20 w-80 h-80 bg-gradient-to-br from-blue-100/40 to-blue-100/40 rounded-full blur-3xl" />
           <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-gradient-to-tl from-blue-100/30 to-green-100/30 rounded-full blur-3xl" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-blue-50/50 to-transparent rounded-full" />
@@ -92,7 +92,7 @@ export default function LoginPage() {
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
+            transition={{ duration: 0.2 }}
             className="text-center mb-10"
           >
             {/* Logo/Brand Icon */}
@@ -100,17 +100,11 @@ export default function LoginPage() {
               initial={{ scale: 0.8, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               transition={{ delay: 0.1, duration: 0.5, type: "spring", stiffness: 200 }}
-              className="inline-flex items-center justify-center w-16 h-16 mb-6"
-            >
-              <div className="relative">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500 to-green-600 rounded-2xl blur-lg opacity-40" />
-                <div className="relative bg-gradient-to-br from-blue-500 to-green-600 rounded-2xl p-4 shadow-lg shadow-blue-500/20">
-                  <Sparkles className="w-8 h-8 text-white" />
-                </div>
-              </div>
-            </motion.div>
+              className="auth-mark"
+              aria-hidden="true"
+            />
 
-            <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 tracking-tight">
+            <h1 className="auth-title">
               Welcome back
             </h1>
             <p className="text-gray-500 text-base sm:text-lg leading-relaxed">
@@ -121,7 +115,7 @@ export default function LoginPage() {
           <motion.form
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3, duration: 0.6 }}
+            transition={{ duration: 0.2 }}
             onSubmit={handleSubmit}
             className="space-y-5"
           >
@@ -135,7 +129,7 @@ export default function LoginPage() {
               </label>
               <div className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-green-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-blue-500 transition-colors" />
+                <Mail aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-500 transition-colors" />
                 <input
                   type="email"
                   id="email"
@@ -143,7 +137,7 @@ export default function LoginPage() {
                   value={formData.email}
                   onChange={handleInputChange}
                   placeholder="Enter your email"
-                  className="relative w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                  className="auth-field relative w-full pl-12 pr-4 py-3"
                   required
                 />
               </div>
@@ -159,7 +153,7 @@ export default function LoginPage() {
               </label>
               <div className="relative group">
                 <div className="absolute inset-0 bg-gradient-to-r from-blue-500/10 to-green-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-blue-500 transition-colors" />
+                <Lock aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-500 transition-colors" />
                 <input
                   type={showPassword ? "text" : "password"}
                   id="password"
@@ -167,11 +161,12 @@ export default function LoginPage() {
                   value={formData.password}
                   onChange={handleInputChange}
                   placeholder="Enter your password"
-                  className="relative w-full pl-12 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                  className="auth-field relative w-full pl-12 pr-12 py-3"
                   required
                 />
                 <button
                   type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
                   onClick={() => setShowPassword(!showPassword)}
                   className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
                 >
@@ -232,13 +227,13 @@ export default function LoginPage() {
 
             {/* Submit Button */}
             <motion.button
-              whileHover={{ scale: 1.01, boxShadow: "0 10px 40px -10px rgba(99, 102, 241, 0.4)" }}
+              whileHover={{ scale: 1.01 }}
               whileTap={{ scale: 0.99 }}
               type="submit"
               disabled={isLoading}
-              className="relative w-full bg-gradient-to-r from-blue-600 to-green-600 text-white py-3.5 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-blue-500/25 disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden group"
+              className="auth-primary relative group gap-2"
             >
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-700 to-green-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
               {isLoading ? (
                 <div className="flex items-center justify-center relative">
                   <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3" />
@@ -299,10 +294,11 @@ export default function LoginPage() {
 
       {/* Right Side - Decorative Illustration */}
       <motion.div
-        initial={{ opacity: 0, x: 30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.2, duration: 0.8 }}
-        className="hidden lg:flex w-1/2 items-center justify-center bg-gradient-to-br from-blue-50 via-green-50 to-green-50 relative overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.24 }}
+        className="auth-illustration"
+        aria-hidden="true"
       >
         {/* Decorative Background Elements */}
         <div className="absolute inset-0">

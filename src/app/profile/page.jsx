@@ -908,15 +908,15 @@ ${edu || ""}
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gray-50 py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="mb-8">
+      <div className="workspace-page">
+        <div className="workspace-container">
+          <div className="workspace-heading">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
               <div>
-                <h1 className="text-3xl font-bold text-gray-900 mb-2">
+                <h1 className="page-title">
                   Profile
                 </h1>
-                <p className="text-gray-600">
+                <p className="page-description">
                   Manage your personal information and preferences
                 </p>
               </div>
@@ -975,9 +975,10 @@ ${edu || ""}
                       <button
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-lg transition-colors cursor-pointer ${
+                        aria-pressed={activeTab === tab.id}
+                        className={`w-full flex items-center px-4 py-3 text-sm font-medium rounded-full transition-colors cursor-pointer ${
                           activeTab === tab.id
-                            ? "bg-blue-50 text-blue-700 border-r-2 border-blue-700"
+                            ? "bg-blue-100 text-blue-900"
                             : "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
                         }`}
                       >

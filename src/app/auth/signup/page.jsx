@@ -10,7 +10,6 @@ import {
   EyeOff,
   CheckCircle,
   ArrowRight,
-  UserPlus,
   Sparkles,
   Shield,
   Star,
@@ -101,16 +100,16 @@ export default function SignupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-emerald-50 flex overflow-hidden">
+    <div className="auth-page">
       {/* Left Side - Form */}
       <motion.div
-        initial={{ opacity: 0, x: -30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.7, ease: "easeOut" }}
-        className="w-full lg:w-1/2 flex items-center justify-center p-6 sm:p-8 lg:p-12 relative"
+        initial={{ opacity: 0, y: 6 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2, ease: "easeOut" }}
+        className="auth-panel"
       >
         {/* Subtle Background Elements */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="auth-atmosphere">
           <div className="absolute -top-20 -left-20 w-80 h-80 bg-gradient-to-br from-emerald-100/40 to-teal-100/40 rounded-full blur-3xl" />
           <div className="absolute -bottom-20 -right-20 w-96 h-96 bg-gradient-to-tl from-green-100/30 to-emerald-100/30 rounded-full blur-3xl" />
           <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-gradient-radial from-emerald-50/50 to-transparent rounded-full" />
@@ -121,10 +120,10 @@ export default function SignupPage() {
             {!isSubmitted ? (
               <motion.div
                 key="signup-form"
-                initial={{ opacity: 0, y: 30 }}
+                initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -30 }}
-                transition={{ duration: 0.6 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
               >
                 {/* Header */}
                 <div className="text-center mb-8">
@@ -132,17 +131,11 @@ export default function SignupPage() {
                     initial={{ scale: 0.8, opacity: 0 }}
                     animate={{ scale: 1, opacity: 1 }}
                     transition={{ delay: 0.1, duration: 0.5, type: "spring", stiffness: 200 }}
-                    className="inline-flex items-center justify-center w-16 h-16 mb-6"
-                  >
-                    <div className="relative">
-                      <div className="absolute inset-0 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl blur-lg opacity-40" />
-                      <div className="relative bg-gradient-to-br from-emerald-500 to-teal-600 rounded-2xl p-4 shadow-lg shadow-emerald-500/20">
-                        <UserPlus className="w-8 h-8 text-white" />
-                      </div>
-                    </div>
-                  </motion.div>
+                    className="auth-mark"
+                    aria-hidden="true"
+                  />
 
-                  <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-3 tracking-tight">
+                  <h1 className="auth-title">
                     Create your account
                   </h1>
                   <p className="text-gray-500 text-base sm:text-lg leading-relaxed">
@@ -161,7 +154,7 @@ export default function SignupPage() {
                     </label>
                     <div className="relative group">
                       <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                      <User className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                      <User aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-600 transition-colors" />
                       <input
                         type="text"
                         id="fullName"
@@ -169,7 +162,7 @@ export default function SignupPage() {
                         value={formData.fullName}
                         onChange={handleInputChange}
                         placeholder="Enter your full name"
-                        className="relative w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                        className="auth-field relative w-full pl-12 pr-4 py-3"
                         required
                       />
                     </div>
@@ -185,7 +178,7 @@ export default function SignupPage() {
                     </label>
                     <div className="relative group">
                       <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                      <Mail className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                      <Mail aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-600 transition-colors" />
                       <input
                         type="email"
                         id="email"
@@ -193,7 +186,7 @@ export default function SignupPage() {
                         value={formData.email}
                         onChange={handleInputChange}
                         placeholder="Enter your email"
-                        className="relative w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                        className="auth-field relative w-full pl-12 pr-4 py-3"
                         required
                       />
                     </div>
@@ -209,7 +202,7 @@ export default function SignupPage() {
                     </label>
                     <div className="relative group">
                       <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                      <Phone className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                      <Phone aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-600 transition-colors" />
                       <input
                         type="tel"
                         id="phone"
@@ -217,7 +210,7 @@ export default function SignupPage() {
                         value={formData.phone}
                         onChange={handleInputChange}
                         placeholder="Enter your phone number"
-                        className="relative w-full pl-12 pr-4 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                        className="auth-field relative w-full pl-12 pr-4 py-3"
                         required
                       />
                     </div>
@@ -235,7 +228,7 @@ export default function SignupPage() {
                       </label>
                       <div className="relative group">
                         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                        <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                        <Lock aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-600 transition-colors" />
                         <input
                           type={showPassword ? "text" : "password"}
                           id="password"
@@ -243,11 +236,12 @@ export default function SignupPage() {
                           value={formData.password}
                           onChange={handleInputChange}
                           placeholder="Create password"
-                          className="relative w-full pl-12 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                          className="auth-field relative w-full pl-12 pr-12 py-3"
                           required
                         />
                         <button
                           type="button"
+                          aria-label={showPassword ? "Hide password" : "Show password"}
                           onClick={() => setShowPassword(!showPassword)}
                           className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
                         >
@@ -266,7 +260,7 @@ export default function SignupPage() {
                       </label>
                       <div className="relative group">
                         <div className="absolute inset-0 bg-gradient-to-r from-emerald-500/10 to-teal-500/10 rounded-xl opacity-0 group-focus-within:opacity-100 transition-opacity duration-300 -m-0.5" />
-                        <Lock className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5 group-focus-within:text-emerald-500 transition-colors" />
+                        <Lock aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 z-10 -translate-y-1/2 text-grey-500 w-5 h-5 group-focus-within:text-blue-600 transition-colors" />
                         <input
                           type={showConfirmPassword ? "text" : "password"}
                           id="confirmPassword"
@@ -274,11 +268,12 @@ export default function SignupPage() {
                           value={formData.confirmPassword}
                           onChange={handleInputChange}
                           placeholder="Confirm password"
-                          className="relative w-full pl-12 pr-12 py-3.5 bg-white border border-gray-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-400 outline-none transition-all duration-300 text-gray-900 placeholder:text-gray-400 shadow-sm hover:border-gray-300"
+                          className="auth-field relative w-full pl-12 pr-12 py-3"
                           required
                         />
                         <button
                           type="button"
+                          aria-label={showConfirmPassword ? "Hide confirmation password" : "Show confirmation password"}
                           onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                           className="absolute right-4 top-1/2 transform -translate-y-1/2 text-gray-400 hover:text-gray-600 transition-colors p-1"
                         >
@@ -316,11 +311,11 @@ export default function SignupPage() {
                       className="text-sm text-gray-600 leading-relaxed cursor-pointer"
                     >
                       I agree to the{" "}
-                      <a href="/terms" className="text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
+                      <a href="/terms" className="text-blue-700 hover:underline font-medium transition-colors">
                         Terms & Conditions
                       </a>{" "}
                       and{" "}
-                      <a href="/privacy" className="text-emerald-600 hover:text-emerald-700 font-medium transition-colors">
+                      <a href="/privacy" className="text-blue-700 hover:underline font-medium transition-colors">
                         Privacy Policy
                       </a>
                     </label>
@@ -343,9 +338,9 @@ export default function SignupPage() {
                     whileTap={{ scale: 0.99 }}
                     type="submit"
                     disabled={isLoading}
-                    className="relative w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3.5 rounded-xl font-semibold transition-all duration-300 shadow-lg shadow-emerald-500/25 disabled:opacity-70 disabled:cursor-not-allowed overflow-hidden group"
+                    className="auth-primary relative group gap-2"
                   >
-                    <div className="absolute inset-0 bg-gradient-to-r from-emerald-700 to-teal-700 opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
+
                     {isLoading ? (
                       <div className="flex items-center justify-center relative">
                         <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin mr-3" />
@@ -366,7 +361,7 @@ export default function SignupPage() {
                     Already have an account?{" "}
                     <a
                       href="/auth/login"
-                      className="text-emerald-600 hover:text-emerald-700 font-semibold transition-colors"
+                      className="text-blue-700 hover:underline font-semibold transition-colors"
                     >
                       Sign in here
                     </a>
@@ -377,9 +372,9 @@ export default function SignupPage() {
               /* Success State */
               <motion.div
                 key="success-message"
-                initial={{ opacity: 0, scale: 0.95, y: 20 }}
-                animate={{ opacity: 1, scale: 1, y: 0 }}
-                transition={{ duration: 0.6, ease: "easeOut" }}
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.2, ease: "easeOut" }}
                 className="text-center"
               >
                 <motion.div
@@ -391,7 +386,7 @@ export default function SignupPage() {
                   <CheckCircle className="w-10 h-10 text-white" />
                 </motion.div>
 
-                <h1 className="text-3xl sm:text-4xl font-bold text-gray-900 mb-4 tracking-tight">
+                <h1 className="auth-title">
                   Welcome aboard! 🎉
                 </h1>
 
@@ -436,7 +431,7 @@ export default function SignupPage() {
                   whileHover={{ scale: 1.02 }}
                   whileTap={{ scale: 0.98 }}
                   href="/auth/login"
-                  className="inline-flex items-center justify-center w-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white py-3.5 px-6 rounded-xl font-semibold shadow-lg shadow-emerald-500/25 hover:from-emerald-700 hover:to-teal-700 transition-all duration-300"
+                  className="auth-primary relative group gap-2"
                 >
                   Continue to Login
                   <ArrowRight className="w-5 h-5 ml-2" />
@@ -449,10 +444,10 @@ export default function SignupPage() {
 
       {/* Right Side - Decorative Illustration */}
       <motion.div
-        initial={{ opacity: 0, x: 30 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ delay: 0.2, duration: 0.8 }}
-        className="hidden lg:flex w-1/2 items-center justify-center bg-gradient-to-br from-emerald-50 via-teal-50 to-green-50 relative overflow-hidden"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.24 }}
+        className="auth-illustration"
       >
         {/* Decorative Background Elements */}
         <div className="absolute inset-0">

@@ -10,20 +10,20 @@ const Button = React.forwardRef(({
   children,
   ...props 
 }, ref) => {
-  const baseStyles = "inline-flex items-center justify-center font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 rounded-lg";
+  const baseStyles = "inline-flex items-center justify-center rounded-full font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50";
   
   const variants = {
-    primary: "bg-blue-600 text-white shadow-md hover:bg-blue-700 hover:shadow-lg active:shadow-sm",
-    secondary: "bg-grey-100 text-grey-900 hover:bg-grey-200 border border-grey-300",
-    outlined: "border-2 border-blue-600 text-blue-600 hover:bg-blue-50 hover:border-blue-700",
+    primary: "bg-blue-600 text-white hover:bg-blue-700",
+    secondary: "bg-blue-100 text-blue-900 hover:bg-blue-200",
+    outlined: "border border-grey-300 bg-white text-blue-700 hover:border-blue-600 hover:bg-blue-50",
     ghost: "text-grey-700 hover:bg-grey-100 hover:text-grey-900",
-    danger: "bg-red-600 text-white hover:bg-red-700 shadow-md hover:shadow-lg"
+    danger: "bg-red-700 text-white hover:bg-red-800"
   };
   
   const sizes = {
     sm: "h-8 px-3 text-sm",
     default: "h-10 px-4 py-2",
-    lg: "h-12 px-6 text-lg",
+    lg: "h-12 px-6 text-base",
     icon: "h-10 w-10"
   };
 
@@ -31,8 +31,6 @@ const Button = React.forwardRef(({
     <motion.button
       ref={ref}
       className={cn(baseStyles, variants[variant], sizes[size], className)}
-      whileHover={{ scale: 1.02 }}
-      whileTap={{ scale: 0.98 }}
       {...props}
     >
       {children}

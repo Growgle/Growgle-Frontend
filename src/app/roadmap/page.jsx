@@ -227,25 +227,25 @@ const RoadmapDashboard = () => {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-grey-50 p-6">
-        <div className="mx-auto max-w-7xl">
+      <div className="workspace-page">
+        <div className="workspace-container">
           <motion.div
-            className="flex justify-between items-center mb-8"
+            className="workspace-heading flex flex-wrap items-center justify-between gap-4"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
           >
             <div>
-              <h1 className="text-3xl font-bold text-grey-900">
+              <h1 className="page-title">
                 Career Roadmaps
               </h1>
-              <p className="text-grey-600 mt-2">
+              <p className="page-description">
                 Track your learning journey across multiple paths
               </p>
             </div>
             {!showAddForm && (
               <button
                 onClick={() => setShowAddForm(true)}
-                className="flex items-center gap-2 bg-blue-600 text-white px-6 py-3 rounded-lg hover:bg-blue-700 transition-colors"
+                className="app-filled-button"
               >
                 <Plus size={20} />
                 Add New Roadmap

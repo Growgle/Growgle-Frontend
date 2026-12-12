@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import AuthGuard from "@/components/AuthGuard";
+import { Button } from "@/components/ui/Button";
 import {
   compileLatex as compileLatexApi,
   uploadResume as uploadResumeApi,
@@ -210,41 +212,42 @@ ${src}
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-gray-50 p-6">
-        <div className="mx-auto max-w-7xl">
-          <div className="mb-4 flex items-center gap-3">
-            <button className="text-blue-600 hover:scale-110 transition">
-              <a href="/profile">&larr; Back to Profile</a>
-            </button>
+      <div className="workspace-page">
+        <div className="workspace-container">
+          <header className="workspace-heading flex flex-wrap items-center justify-between gap-3">
+            <h1 className="page-title">Résumé editor</h1>
+            <Link href="/profile" className="app-text-button">&larr; Back to Profile</Link>
+          </header>
+          <div className="mb-4 flex flex-wrap items-center gap-2">
             <select
+              aria-label="Résumé template"
               value={template}
               onChange={(e) => setTemplate(e.target.value)}
-              className="border rounded px-3 py-2 bg-white"
+              className="app-field px-3 py-2 text-sm"
             >
               <option value="template1.tex">Classic Resume</option>
               <option value="template2.tex">Modern Resume</option>
             </select>
-            <button
+            <Button
               onClick={compileLatex}
               disabled={isCompiling}
-              className="bg-blue-600 text-white px-4 py-2 rounded disabled:opacity-50"
             >
               {isCompiling ? "Compiling..." : "Compile PDF"}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outlined"
               onClick={downloadPdf}
-              className="border px-4 py-2 rounded bg-white"
             >
               Download PDF
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outlined"
               onClick={uploadCompiledPdf}
               disabled={isUploading || isCompiling}
-              className="border px-4 py-2 rounded bg-white disabled:opacity-50"
             >
               {isUploading ? "Uploading..." : "Upload Compiled PDF"}
-            </button>
-            <label className="flex items-center gap-2 ml-auto text-sm">
+            </Button>
+            <label className="flex min-h-10 items-center gap-2 text-sm sm:ml-auto">
               <input
                 type="checkbox"
                 checked={livePreview}
@@ -254,22 +257,23 @@ ${src}
             </label>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-            <div className="bg-white border rounded h-[75vh] flex flex-col">
-              <div className="border-b p-2 text-sm text-gray-600">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="flex h-[75vh] min-w-0 flex-col overflow-hidden rounded-2xl border border-grey-200 bg-white">
+              <div className="border-b border-grey-200 bg-grey-50 px-4 py-3 text-sm font-medium text-grey-700">
                 LaTeX Editor
               </div>
               <div className="flex-1 min-h-0 overflow-hidden">
                 <textarea
+                  aria-label="LaTeX source"
                   ref={editorTextAreaRef}
                   value={latex}
                   onChange={(e) => setLatex(e.target.value)}
-                  className="w-full h-full outline-none"
+                  className="h-full w-full p-4 font-mono text-sm outline-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-blue-600"
                 />
               </div>
             </div>
-            <div className="bg-white border rounded h-[75vh] flex flex-col">
-              <div className="border-b p-2 text-sm text-gray-600">
+            <div className="flex h-[75vh] min-w-0 flex-col overflow-hidden rounded-2xl border border-grey-200 bg-white">
+              <div className="border-b border-grey-200 bg-grey-50 px-4 py-3 text-sm font-medium text-grey-700">
                 PDF Preview
               </div>
               {pdfUrl ? (

@@ -6,7 +6,7 @@ const Card = React.forwardRef(({ className, children, ...props }, ref) => (
   <motion.div
     ref={ref}
     className={cn(
-      "rounded-xl border border-grey-200 bg-white shadow-sm hover:shadow-md transition-shadow duration-200",
+      "min-w-0 rounded-2xl border border-grey-200 bg-white shadow-[0_1px_2px_rgba(31,36,48,0.035)]",
       className
     )}
     transition={{ duration: 0.2 }}
@@ -19,7 +19,7 @@ const Card = React.forwardRef(({ className, children, ...props }, ref) => (
 const CardHeader = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex flex-col space-y-1.5 p-6", className)}
+    className={cn("app-card-padding flex flex-col space-y-1.5", className)}
     {...props}
   />
 ));
@@ -28,7 +28,7 @@ const CardTitle = React.forwardRef(({ className, ...props }, ref) => (
   <h3
     ref={ref}
     className={cn(
-      "text-2xl font-semibold leading-none tracking-tight text-grey-900",
+      "text-xl font-semibold leading-snug tracking-tight text-grey-900",
       className
     )}
     {...props}
@@ -44,13 +44,13 @@ const CardDescription = React.forwardRef(({ className, ...props }, ref) => (
 ));
 
 const CardContent = React.forwardRef(({ className, ...props }, ref) => (
-  <div ref={ref} className={cn("p-6 pt-0", className)} {...props} />
+  <div ref={ref} className={cn("app-card-padding app-card-body", className)} {...props} />
 ));
 
 const CardFooter = React.forwardRef(({ className, ...props }, ref) => (
   <div
     ref={ref}
-    className={cn("flex items-center p-6 pt-0", className)}
+    className={cn("app-card-padding app-card-body flex items-center", className)}
     {...props}
   />
 ));

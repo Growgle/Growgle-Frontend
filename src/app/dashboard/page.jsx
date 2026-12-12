@@ -234,17 +234,17 @@ export default function DashboardPage() {
 
   return (
     <AuthGuard>
-      <div className="min-h-screen bg-grey-50 py-8">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="workspace-page">
+        <div className="workspace-container">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            className="mb-8"
+            className="workspace-heading"
           >
-            <h1 className="text-3xl font-bold text-grey-900 mb-2">
+            <h1 className="page-title">
               {`Welcome back${displayName ? ", " + displayName : ""}!`}
             </h1>
-            <p className="text-grey-600">
+            <p className="page-description">
               Here's your career progress overview
             </p>
           </motion.div>
