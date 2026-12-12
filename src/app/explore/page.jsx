@@ -1,13 +1,12 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Mic,
   MicOff,
-  Upload,
-  Send,
+  Paperclip,
   Search,
-  MessageSquare,
   Trash2,
   SquarePen,
   PanelLeft,
@@ -45,6 +44,7 @@ import {
   Star,
   Zap,
   ArrowRight,
+  ArrowUp,
 } from "lucide-react";
 
 import { sendExplore, sendPrompt } from "@/lib/services/exploreApi";
@@ -321,24 +321,24 @@ function ChatHistory({
   }, [showSearch]);
 
   return (
-    <div className="h-full w-72 flex flex-col bg-[#f0f4f9]">
-      <div className="px-3 pt-3 pb-2 flex items-center justify-between">
-        <span className="text-[15px] font-medium text-[#1f1f1f] px-2">Chats</span>
+    <div className="chat-history">
+      <div className="mb-3 flex items-center justify-between pl-2">
+        <h2 className="text-base font-semibold">Your chats</h2>
         {onToggleSidebar && (
           <button
             onClick={onToggleSidebar}
-            className="p-2 rounded-full text-[#444746] hover:bg-[#e1e5ea] transition-colors"
-            title="Close sidebar"
+            className="chat-icon-button"
+            aria-label="Close chat history"
           >
             <PanelLeft size={18} />
           </button>
         )}
       </div>
 
-      <div className="px-3 pb-2 space-y-1">
+      <div className="space-y-1 pb-3">
         <button
           onClick={onNewSession}
-          className="w-full inline-flex items-center gap-3 h-10 px-3 rounded-full text-sm font-medium text-[#1f1f1f] hover:bg-[#e1e5ea] transition-colors"
+          className="app-filled-button w-full justify-start"
         >
           <SquarePen size={18} strokeWidth={1.75} />
           New chat
@@ -348,9 +348,8 @@ function ChatHistory({
             setShowSearch((v) => !v);
             if (showSearch) setSearchHistory("");
           }}
-          className={`w-full inline-flex items-center gap-3 h-10 px-3 rounded-full text-sm font-medium transition-colors ${
-            showSearch ? "bg-[#d3e3fd] text-[#041e49]" : "text-[#1f1f1f] hover:bg-[#e1e5ea]"
-          }`}
+          aria-expanded={showSearch}
+          className="chat-history-action"
         >
           <Search size={18} strokeWidth={1.75} />
           Search chats
@@ -358,11 +357,12 @@ function ChatHistory({
       </div>
 
       {showSearch && (
-        <div className="px-3 pb-2">
+        <div className="px-1 pb-2">
           <input
             ref={searchInputRef}
             type="text"
             placeholder="Search chats"
+            aria-label="Search saved chats"
             value={searchHistory}
             onChange={(e) => setSearchHistory(e.target.value)}
             className="w-full h-10 px-4 text-sm rounded-full bg-white border-0 outline-none ring-1 ring-[#c4c7c5] focus:ring-2 focus:ring-[#0b57d0] text-[#1f1f1f] placeholder:text-[#444746]"
@@ -382,11 +382,11 @@ function ChatHistory({
         </div>
       )}
 
-      <div className="px-5 pt-3 pb-1 text-xs font-medium text-[#444746]">
+      <div className="px-2 pt-2 pb-1 text-xs font-semibold text-grey-600">
         Recents
       </div>
 
-      <div className="flex-1 overflow-y-auto px-2 pb-3">
+      <div className="flex-1 space-y-1 overflow-y-auto px-1 pb-3">
         {filteredSessions.length === 0 ? (
           <p className="px-3 py-6 text-sm text-[#444746]">
             {searchHistory ? "No matching chats" : "No recent chats"}
@@ -395,23 +395,20 @@ function ChatHistory({
           filteredSessions.map((session) => (
             <div
               key={session.id}
-              className={`group flex items-center gap-1 rounded-full cursor-pointer transition-colors ${
-                currentSessionId === session.id
-                  ? "bg-[#d3e3fd]"
-                  : "hover:bg-[#e1e5ea]"
-              }`}
-              onClick={() => onLoadSession(session.id)}
+              className="chat-history-row group"
+              data-selected={currentSessionId === session.id}
             >
-              <p className="flex-1 min-w-0 px-3 py-2 text-sm text-[#1f1f1f] truncate">
-                {session.title}
-              </p>
               <button
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onDeleteSession(session.id);
-                }}
-                className="opacity-0 group-hover:opacity-100 p-1.5 mr-1 rounded-full text-[#444746] hover:bg-white/70 transition-opacity"
-                title="Delete"
+                className="min-w-0 flex-1 truncate rounded-full px-3 py-2 text-left text-sm"
+                onClick={() => onLoadSession(session.id)}
+                aria-current={currentSessionId === session.id ? "true" : undefined}
+              >
+                {session.title}
+              </button>
+              <button
+                onClick={() => onDeleteSession(session.id)}
+                className="chat-delete-button"
+                aria-label={`Delete chat: ${session.title}`}
               >
                 <Trash2 size={14} />
               </button>
@@ -425,56 +422,64 @@ function ChatHistory({
 
 function SuggestionCards({ mode, suggestions, onSuggestionClick, firstName }) {
   const currentMode = MODES.find((m) => m.id === mode);
-  const ModeIcon = currentMode.icon;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 w-full">
+    <div className="chat-welcome">
       <motion.div
-        className="text-center mb-10"
+        className="mb-5 sm:mb-7"
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.4 }}
       >
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-[#4285f4] via-[#34a853] to-[#fbbc04] p-[2px]">
-          <div className="flex h-full w-full items-center justify-center rounded-full bg-white">
-            <ModeIcon size={22} className="text-[#1967d2]" strokeWidth={1.75} />
-          </div>
-        </div>
-        <h2 className="text-3xl sm:text-[2.5rem] font-light text-[#1f1f1f] tracking-tight">
+        <ChatMark size={40} className="mb-3" />
+        <h1 className="chat-greeting">
           {firstName ? `Hi ${firstName}, what's next?` : "Hi, what's next?"}
-        </h2>
-        <p className="mt-2 text-[#444746]">
+        </h1>
+        <p className="mt-2 text-sm text-grey-600 sm:text-base">
           {currentMode.desc}
         </p>
       </motion.div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div className="chat-suggestions">
         {suggestions.map((suggestion, idx) => {
           const SuggestionIcon = suggestion.icon;
           return (
             <motion.button
-              key={idx}
+              key={suggestion.title}
               type="button"
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.3, delay: idx * 0.05 }}
               onClick={() => onSuggestionClick(suggestion)}
-              className="group text-left rounded-2xl border border-[#e8eaed] bg-white p-4 hover:bg-[#f8f9fa] hover:border-[#dadce0] transition-colors"
+              className="chat-suggestion"
             >
-              <div className="mb-3 flex h-8 w-8 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1967d2]">
-                <SuggestionIcon size={16} strokeWidth={1.75} />
+              <div className="mb-2 flex items-center justify-between text-[#0b57d0]">
+                <SuggestionIcon size={18} strokeWidth={1.75} aria-hidden="true" />
+                <ArrowRight size={15} aria-hidden="true" />
               </div>
-              <h3 className="font-medium text-[#202124] mb-1">
+              <span className="mb-1 block text-sm font-semibold">
                 {suggestion.title}
-              </h3>
-              <p className="text-sm text-[#5f6368] line-clamp-2 leading-relaxed">
+              </span>
+              <span className="block text-xs leading-relaxed text-grey-600">
                 {suggestion.prompt}
-              </p>
+              </span>
             </motion.button>
           );
         })}
       </div>
     </div>
+  );
+}
+
+function ChatMark({ size = 32, className = "" }) {
+  return (
+    <Image
+      src="/growgle-icon-192.png"
+      width={size}
+      height={size}
+      alt=""
+      className={`chat-mark ${className}`}
+    />
   );
 }
 
@@ -516,14 +521,14 @@ function MessageBubble({ m, onSpeakMessage, setTyping }) {
   if (m.role === "user") {
     return (
       <div className="flex justify-end mb-4">
-        <div className="max-w-[85%] md:max-w-[60%] space-y-2">
+        <div className="max-w-[87%] md:max-w-[72%] space-y-2">
           {wasTranslated && (
             <div className="flex items-center justify-end gap-2 text-xs text-gray-500 mb-1">
               <Languages size={13} />
               <span>From {getLanguageName(m.detectedLanguage)}</span>
             </div>
           )}
-          <div className="bg-[#e8f0fe] text-[#202124] px-4 py-3 rounded-[22px] rounded-br-md">
+          <div className="chat-user-message">
             <div className="whitespace-pre-wrap break-words text-[15px] leading-relaxed">
               {displayText}
             </div>
@@ -556,56 +561,50 @@ function MessageBubble({ m, onSpeakMessage, setTyping }) {
       </div>
     );
   } else {
-    // AI message section - keep as updated before
     const aiWasTranslated = m.translatedText && m.translatedText !== m.text;
 
     return (
-      <div className="flex mb-6">
-        <div className="max-w-3xl w-full">
-          <div className="flex items-start gap-3">
-            <div className="flex-shrink-0 mt-0.5 h-8 w-8 rounded-full bg-gradient-to-br from-[#4285f4] via-[#34a853] to-[#fbbc04] p-[2px]">
-              <div className="flex h-full w-full items-center justify-center rounded-full bg-white">
-                <Sparkles size={14} className="text-[#1967d2]" />
+      <div className="mb-6">
+        <div className="flex items-start gap-2.5 sm:gap-3">
+          <ChatMark />
+          <div className="flex-1 min-w-0 pt-1">
+            <p className="mb-1 text-sm font-semibold">Growgle</p>
+            {aiWasTranslated && (
+              <div className="flex items-center justify-between gap-2 text-xs text-[#5f6368] mb-2">
+                <div className="flex items-center gap-2">
+                  <Languages size={13} />
+                  <span>Translated to {getLanguageName(m.detectedLanguage)}</span>
+                </div>
+                <button
+                  onClick={() => setShowTranslated(!showTranslated)}
+                  className="text-[#1967d2] font-medium"
+                >
+                  {showTranslated ? "Hide English" : "Show English"}
+                </button>
               </div>
+            )}
+            <div className="whitespace-pre-wrap break-words text-[#202124] text-[15px] leading-7">
+              {displayText}
             </div>
-            <div className="flex-1 min-w-0 pt-1">
-              {aiWasTranslated && (
-                <div className="flex items-center justify-between gap-2 text-xs text-[#5f6368] mb-2">
-                  <div className="flex items-center gap-2">
-                    <Languages size={13} />
-                    <span>Translated to {getLanguageName(m.detectedLanguage)}</span>
-                  </div>
-                  <button
-                    onClick={() => setShowTranslated(!showTranslated)}
-                    className="text-[#1967d2] font-medium"
-                  >
-                    {showTranslated ? "Hide English" : "Show English"}
-                  </button>
-                </div>
-              )}
-              <div className="whitespace-pre-wrap break-words text-[#202124] text-[15px] leading-7">
-                {displayText}
+            {aiWasTranslated && showTranslated && m.translatedText && (
+              <div className="text-sm mt-3 text-[#5f6368] bg-[#f8f9fa] p-3 rounded-xl">
+                <span className="font-medium text-[#202124]">English:</span> {m.translatedText}
               </div>
-              {aiWasTranslated && showTranslated && m.translatedText && (
-                <div className="text-sm mt-3 text-[#5f6368] bg-[#f8f9fa] p-3 rounded-xl">
-                  <span className="font-medium text-[#202124]">English:</span> {m.translatedText}
-                </div>
-              )}
-              <button
-                onClick={() => onSpeakMessage(m.text)}
-                className="mt-2 p-1.5 text-[#5f6368] hover:text-[#1967d2] hover:bg-[#e8f0fe] rounded-full transition-colors"
-                title="Read aloud"
-              >
-                <Volume2 size={16} />
-              </button>
-              {m.files && m.files.length > 0 && (
-                <div className="mt-3 space-y-2">
-                  {m.files.map((f, i) => (
-                    <AttachmentPreview key={i} f={f} />
-                  ))}
-                </div>
-              )}
-            </div>
+            )}
+            <button
+              onClick={() => onSpeakMessage(m.text)}
+              className="mt-2 p-1.5 text-[#5f6368] hover:text-[#1967d2] hover:bg-[#e8f0fe] rounded-full transition-colors"
+              title="Read aloud"
+            >
+              <Volume2 size={16} />
+            </button>
+            {m.files && m.files.length > 0 && (
+              <div className="mt-3 space-y-2">
+                {m.files.map((f, i) => (
+                  <AttachmentPreview key={i} f={f} />
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -680,26 +679,21 @@ export default function ChatPage() {
   const inputRef = useRef();
   const messagesRef = useRef(null);
   const textareaRef = useRef(null);
+  const fileInputRef = useRef(null);
   const modeDropdownRef = useRef(null);
 
-  // Detect screen size and update responsive states
   useEffect(() => {
-    if (typeof window === "undefined") return;
-
-    const checkScreenSize = () => {
-      const mobile = window.innerWidth < 768;
+    const viewport = window.matchMedia("(max-width: 767px)");
+    const checkScreenSize = ({ matches: mobile }) => {
       setIsMobile(mobile);
-      // Show history by default on desktop, hide on mobile
-      if (!mobile && !showHistory) {
-        setShowHistory(true);
-      }
+      setShowHistory(!mobile);
     };
 
-    checkScreenSize();
-    window.addEventListener('resize', checkScreenSize);
+    checkScreenSize(viewport);
+    viewport.addEventListener("change", checkScreenSize);
     const name = localStorage.getItem("userName") || "";
     setFirstName(name.split(" ")[0] || "");
-    return () => window.removeEventListener('resize', checkScreenSize);
+    return () => viewport.removeEventListener("change", checkScreenSize);
   }, []);
 
   useEffect(() => {
@@ -734,6 +728,13 @@ export default function ChatPage() {
       messagesRef.current.scrollTop = messagesRef.current.scrollHeight;
     }
   }, [messages]);
+
+  useEffect(() => {
+    const field = textareaRef.current;
+    if (!field) return;
+    field.style.height = "auto";
+    field.style.height = `${field.scrollHeight}px`;
+  }, [input]);
 
   useEffect(() => {
     if (messages.length === 0) {
@@ -1098,41 +1099,48 @@ export default function ChatPage() {
 
   const handleSuggestionClick = (suggestion) => {
     setInput(suggestion.prompt);
-    setShowSuggestions(false);
     if (textareaRef.current) {
       textareaRef.current.focus();
     }
   };
 
   const currentModeData = MODES.find((m) => m.id === mode);
+  const CurrentModeIcon = currentModeData.icon;
 
   return (
     <AuthGuard>
-      {(!careerPulseEnabled || (requestError && requestError === currentSessionId)) && (
-        <p role="status" className="bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          {careerPulseEnabled
-            ? "The assistant is temporarily unavailable. Your draft is ready to retry."
-            : "The assistant is unavailable. You can still open your saved chats."}
-        </p>
-      )}
-      <div className="h-full bg-[#f8f9fa]">
-        <div className="h-full flex relative">
+      <div className="chat-viewport">
+        <div
+          className="relative flex min-w-0 flex-1"
+          onKeyDown={(event) => {
+            if (event.key !== "Escape") return;
+            if (showModeDropdown) {
+              setShowModeDropdown(false);
+              modeDropdownRef.current?.querySelector("button")?.focus();
+            } else if (isMobile && showHistory) {
+              setShowHistory(false);
+            }
+          }}
+        >
           {/* Mobile Overlay Backdrop */}
           {isMobile && showHistory && (
             <button
               type="button"
               className="fixed inset-0 bg-black/20 z-40 md:hidden"
               onClick={() => setShowHistory(false)}
-              aria-label="Close sidebar"
+              aria-label="Dismiss chat history"
             />
           )}
 
           <motion.aside
+            id="chat-history"
+            aria-label="Chat history"
+            inert={!showHistory}
             initial={false}
             animate={
               isMobile
-                ? { width: 288, x: showHistory ? 0 : -288 }
-                : { width: showHistory ? 288 : 0, x: 0 }
+                ? { width: 272, x: showHistory ? 0 : -272 }
+                : { width: showHistory ? 272 : 0, x: 0 }
             }
             transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
             className={`${
@@ -1161,24 +1169,36 @@ export default function ChatPage() {
             />
           </motion.aside>
 
-          <div className="flex-1 flex flex-col min-w-0 bg-[#f8f9fa]">
-            <div className="px-3 md:px-5 py-2 flex items-center">
+          <section className="chat-workspace" aria-label="Explore assistant">
+            <div className="chat-toolbar">
               {!showHistory && (
                 <button
                   onClick={() => setShowHistory(true)}
-                  className="p-2 text-[#444746] hover:bg-[#e8eaed] rounded-full transition-colors"
-                  title="Open sidebar"
+                  className="chat-icon-button"
+                  aria-label="Open chat history"
+                  aria-expanded={showHistory}
+                  aria-controls="chat-history"
                 >
                   <PanelLeft size={20} />
                 </button>
               )}
+              <span className="text-sm font-semibold">Explore assistant</span>
             </div>
+            {(!careerPulseEnabled || (requestError && requestError === currentSessionId)) && (
+              <div className="chat-notice">
+                <p role="status" className="service-notice text-sm">
+                  {careerPulseEnabled
+                    ? "The assistant is temporarily unavailable. Your draft is ready to retry."
+                    : "The assistant is unavailable. You can still open your saved chats."}
+                </p>
+              </div>
+            )}
             <div
               ref={messagesRef}
-              className="flex-1 overflow-y-auto px-4 py-2"
+              className="chat-scroll"
             >
               {messages.length === 0 && showSuggestions ? (
-                <div className="h-full flex items-center justify-center">
+                <div className="chat-empty">
                   <SuggestionCards
                     mode={mode}
                     suggestions={MODE_SUGGESTIONS[mode]}
@@ -1187,7 +1207,7 @@ export default function ChatPage() {
                   />
                 </div>
               ) : (
-                <div className="mx-auto max-w-3xl">
+                <div className="chat-column py-5 sm:py-7">
                   {messages.map((m, idx) => (
                     <MessageBubble
                       key={idx}
@@ -1198,13 +1218,10 @@ export default function ChatPage() {
                   ))}
 
                   {aiLoading && loadingSessionId === currentSessionId && (
-                    <div className="flex mb-6 items-center gap-3">
-                      <div className="h-8 w-8 rounded-full bg-gradient-to-br from-[#4285f4] via-[#34a853] to-[#fbbc04] p-[2px]">
-                        <div className="flex h-full w-full items-center justify-center rounded-full bg-white">
-                          <Sparkles size={14} className="text-[#1967d2] animate-pulse" />
-                        </div>
-                      </div>
-                      <div className="flex gap-1.5">
+                    <div className="flex items-center gap-3 mb-6" role="status">
+                      <ChatMark />
+                      <span className="sr-only">Growgle is preparing a response</span>
+                      <div className="flex gap-1.5" aria-hidden="true">
                         <div className="w-1.5 h-1.5 bg-[#5f6368] rounded-full animate-bounce"></div>
                         <div
                           className="w-1.5 h-1.5 bg-[#5f6368] rounded-full animate-bounce"
@@ -1222,8 +1239,8 @@ export default function ChatPage() {
             </div>
 
             {/* Input Area */}
-            <div className="px-4 pb-5 pt-2 bg-[#f8f9fa]">
-              <div className="max-w-3xl mx-auto">
+            <div className="chat-composer-area">
+              <div className="chat-column">
                 {/* Translation indicators */}
                 {detectedLang && (
                   <div className="mb-3 flex items-center gap-2 text-sm text-emerald-700 bg-emerald-50 px-4 py-2.5 rounded-lg border border-emerald-200">
@@ -1246,143 +1263,151 @@ export default function ChatPage() {
 
                 {/* File preview */}
                 {filePreview && (
-                  <div className="mb-3 inline-flex items-center gap-3 bg-blue-50 px-4 py-2.5 rounded-lg border border-blue-200">
+                  <div className="mb-2 inline-flex max-w-full items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-3 py-2">
                     {filePreview.type?.startsWith("image") ? (
                       <ImageIcon size={16} className="text-blue-600" />
                     ) : (
                       <FileText size={16} className="text-blue-600" />
                     )}
-                    <span className="text-sm text-blue-700 font-medium">
+                    <span className="min-w-0 truncate text-sm text-blue-700 font-medium">
                       {filePreview.name}
                     </span>
                     <button
                       onClick={() => setFilePreview(null)}
                       className="text-blue-600 hover:text-red-600 transition-colors"
+                      aria-label="Remove attachment"
                     >
                       <X size={16} />
                     </button>
                   </div>
                 )}
 
-                <div className="flex items-end gap-2 rounded-[28px] border border-[#dadce0] bg-white px-2 py-2 shadow-[0_1px_6px_rgba(32,33,36,0.08)] focus-within:border-[#1a73e8] focus-within:shadow-[0_1px_8px_rgba(26,115,232,0.18)]">
-                  <div className="relative" ref={modeDropdownRef}>
-                    {(() => {
-                      const CurrentModeIcon = currentModeData.icon;
-                      return (
-                        <button
-                          onClick={() => setShowModeDropdown(!showModeDropdown)}
-                          className="h-10 px-3 rounded-full text-[#1967d2] bg-[#e8f0fe] hover:bg-[#d2e3fc] transition-colors flex items-center gap-1.5 text-sm font-medium"
-                          title="Select mode"
-                        >
-                          <CurrentModeIcon size={16} strokeWidth={1.75} />
-                          <span className="hidden sm:inline">{currentModeData.label}</span>
-                          <ChevronDown
-                            size={14}
-                            className={`transition-transform ${showModeDropdown ? "rotate-180" : ""}`}
-                          />
-                        </button>
-                      );
-                    })()}
-
-                    <AnimatePresence>
-                      {showModeDropdown && (
-                        <motion.div
-                          initial={{ opacity: 0, y: 8, scale: 0.98 }}
-                          animate={{ opacity: 1, y: 0, scale: 1 }}
-                          exit={{ opacity: 0, y: 8, scale: 0.98 }}
-                          transition={{ duration: 0.15 }}
-                          className="absolute bottom-full mb-2 left-0 w-72 bg-white rounded-2xl shadow-xl border border-[#e8eaed] py-2 z-50 max-h-96 overflow-y-auto"
-                        >
-                          {MODES.map((m) => {
-                            const ModeItemIcon = m.icon;
-                            return (
-                              <button
-                                key={m.id}
-                                onClick={() => {
-                                  setMode(m.id);
-                                  setShowModeDropdown(false);
-                                  if (mode !== m.id) {
-                                    createNewSession();
-                                  }
-                                }}
-                                className={`w-full px-4 py-3 text-left hover:bg-[#f8f9fa] transition-colors flex items-start gap-3 ${mode === m.id ? "bg-[#e8f0fe]" : ""
-                                  }`}
-                              >
-                                <div className="w-9 h-9 rounded-full bg-[#e8f0fe] flex items-center justify-center text-[#1967d2]">
-                                  <ModeItemIcon size={16} strokeWidth={1.75} />
-                                </div>
-                                <div className="flex-1">
-                                  <div
-                                    className={`font-medium text-sm mb-0.5 ${mode === m.id ? "text-[#1967d2]" : "text-[#202124]"
-                                      }`}
-                                  >
-                                    {m.label}
-                                  </div>
-                                  <div className="text-xs text-[#5f6368]">{m.desc}</div>
-                                </div>
-                              </button>
-                            );
-                          })}
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </div>
-
-                  <div className="flex-1 relative">
-                    <textarea
-                      ref={textareaRef}
-                      value={input}
-                      onChange={(e) => setInput(e.target.value)}
-                      onKeyDown={(e) => {
-                        if (e.key === "Enter" && !e.shiftKey) {
-                          e.preventDefault();
-                          if (!typing && !aiLoading) ask();
-                        }
+                <div className="chat-composer">
+                  <textarea
+                    ref={textareaRef}
+                    value={input}
+                    onChange={(e) => setInput(e.target.value)}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        if (!typing && !aiLoading) ask();
+                      }
+                    }}
+                    disabled={!careerPulseEnabled || typing || aiLoading}
+                    aria-label="Message Growgle"
+                    placeholder="Ask anything..."
+                    className="chat-textarea"
+                    rows={1}
+                  />
+                  <div className="chat-composer-actions">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      disabled={!careerPulseEnabled}
+                      aria-label="Attach a PDF or image"
+                      title="Attach a PDF or image"
+                      className="chat-icon-button"
+                    >
+                      <Paperclip size={19} />
+                    </button>
+                    <input
+                      ref={fileInputRef}
+                      type="file"
+                      disabled={!careerPulseEnabled}
+                      accept="application/pdf,image/*"
+                      onChange={(event) => {
+                        handleFiles(event.target.files);
+                        event.target.value = "";
                       }}
-                      disabled={!careerPulseEnabled || typing || aiLoading}
-                      placeholder={`Ask anything...`}
-                      className="w-full resize-none py-2.5 px-2 pr-10 rounded-2xl border-0 focus:ring-0 outline-none disabled:opacity-50 disabled:cursor-not-allowed bg-transparent text-[15px] text-[#202124] placeholder:text-[#80868b]"
-                      rows={1}
-                      style={{ minHeight: "40px", maxHeight: "120px" }}
+                      hidden
                     />
+                    <div className="relative" ref={modeDropdownRef}>
+                      <button
+                        onClick={() => setShowModeDropdown(!showModeDropdown)}
+                        className="chat-mode-button"
+                        aria-label={`Select mode: ${currentModeData.label}`}
+                        aria-expanded={showModeDropdown}
+                        aria-controls="chat-modes"
+                      >
+                        <CurrentModeIcon size={16} strokeWidth={1.75} />
+                        <span>{currentModeData.label}</span>
+                        <ChevronDown
+                          size={14}
+                          className={`transition-transform ${showModeDropdown ? "rotate-180" : ""}`}
+                        />
+                      </button>
 
-                    <label className="absolute right-1 top-1.5 cursor-pointer p-1.5 text-[#5f6368] hover:text-[#1967d2] hover:bg-[#e8f0fe] rounded-full transition-colors">
-                      <Upload size={16} />
-                      <input
-                        type="file"
-                        disabled={!careerPulseEnabled}
-                        accept="application/pdf,image/*"
-                        onChange={(e) => handleFiles(e.target.files)}
-                        className="hidden"
-                      />
-                    </label>
-                  </div>
+                      <AnimatePresence>
+                        {showModeDropdown && (
+                          <motion.div
+                            id="chat-modes"
+                            initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                            transition={{ duration: 0.15 }}
+                            className="chat-mode-menu"
+                          >
+                            {MODES.map((m) => {
+                              const ModeItemIcon = m.icon;
+                              return (
+                                <button
+                                  key={m.id}
+                                  aria-pressed={mode === m.id}
+                                  onClick={() => {
+                                    setMode(m.id);
+                                    setShowModeDropdown(false);
+                                    if (mode !== m.id) {
+                                      createNewSession();
+                                    }
+                                    modeDropdownRef.current?.querySelector("button")?.focus();
+                                  }}
+                                  className={`w-full px-4 py-3 text-left hover:bg-[#f8f9fa] transition-colors flex items-start gap-3 ${mode === m.id ? "bg-[#e8f0fe]" : ""
+                                    }`}
+                                >
+                                  <div className="w-9 h-9 rounded-full bg-[#e8f0fe] flex items-center justify-center text-[#1967d2]">
+                                    <ModeItemIcon size={16} strokeWidth={1.75} />
+                                  </div>
+                                  <div className="flex-1">
+                                    <div
+                                      className={`font-medium text-sm mb-0.5 ${mode === m.id ? "text-[#1967d2]" : "text-[#202124]"
+                                        }`}
+                                    >
+                                      {m.label}
+                                    </div>
+                                    <div className="text-xs text-[#5f6368]">{m.desc}</div>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
 
-                  <div className="flex items-center gap-1 pb-0.5">
-                    <button
-                      onClick={() =>
-                        listening ? stopListening() : startListening()
-                      }
-                      disabled={!careerPulseEnabled || aiLoading}
-                      className={`p-2.5 rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${listening
-                        ? "bg-[#d93025] text-white"
-                        : "text-[#5f6368] hover:bg-[#f1f3f4] hover:text-[#1967d2]"
-                        }`}
-                      title={listening ? "Stop listening" : "Start voice input"}
-                    >
-                      {listening ? <MicOff size={18} /> : <Mic size={18} />}
-                    </button>
+                    <div className="ml-auto flex items-center gap-1">
+                      <button
+                        onClick={() =>
+                          listening ? stopListening() : startListening()
+                        }
+                        disabled={!careerPulseEnabled || aiLoading}
+                        className="chat-icon-button"
+                        aria-pressed={listening}
+                        title={listening ? "Stop listening" : "Start voice input"}
+                      >
+                        {listening ? <MicOff size={18} /> : <Mic size={18} />}
+                      </button>
 
-                    <button
-                      onClick={() => ask()}
-                      disabled={
-                        !careerPulseEnabled || aiLoading || typing || (!input.trim() && !filePreview)
-                      }
-                      className="h-10 w-10 rounded-full bg-[#1a73e8] text-white flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed hover:bg-[#1765cc]"
-                      title="Send message"
-                    >
-                      <Send size={16} />
-                    </button>
+                      <button
+                        onClick={() => ask()}
+                        disabled={
+                          !careerPulseEnabled || aiLoading || typing || (!input.trim() && !filePreview)
+                        }
+                        className="chat-icon-button chat-send-button"
+                        title="Send message"
+                      >
+                        <ArrowUp size={20} strokeWidth={2} />
+                      </button>
+                    </div>
                   </div>
                 </div>
 
@@ -1391,7 +1416,7 @@ export default function ChatPage() {
                 </p>
               </div>
             </div>
-          </div>
+          </section>
         </div>
       </div>
     </AuthGuard>
